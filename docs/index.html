@@ -117,6 +117,7 @@ label.sw{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer
       <li><b>설정 › 일반 › 키보드</b>에서 <b>받아쓰기 활성화</b>를 켜요.</li>
       <li>같은 화면의 <b>키보드 › 새로운 키보드 추가</b>에서 <b>English (US)</b>를 추가해요.</li>
       <li>레슨의 입력칸을 누르고, 키보드의 지구본 키로 <b>English 키보드</b>로 바꾼 뒤 <b>마이크 키</b>를 눌러 말해요. 받아쓰기 언어는 선택한 키보드를 따라가요.</li>
+      <li>듣기 버튼을 눌러도 소리가 안 나면, 오른쪽 위에서 쓸어내려 제어 센터를 열고 <b>무음 모드(종 모양)</b>가 꺼져 있는지, 볼륨이 켜져 있는지 확인해요. 무음 모드에서는 웹 페이지의 음성이 나오지 않을 수 있어요.</li>
       <li>말을 멈추면 2초 뒤 자동으로 채점돼요. 빨간 물결 밑줄 단어는 기기가 알아듣지 못한 단어이니, 그 발음을 다시 연습해요.</li>
       <li>외장 키보드를 쓴다면 화면 아래 단축 막대의 받아쓰기 버튼을 누르면 돼요.</li>
       <li data-env="artifact">컴퓨터의 크롬이나 Claude 데스크톱 앱에서는 입력칸 옆에 <b>말하기</b> 버튼이 따로 나타나요.</li>
@@ -142,6 +143,7 @@ label.sw{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer
     <div class="setrow" data-env="standalone"><input id="apiKey" class="inp" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-로 시작하는 키" aria-label="Anthropic API 키" style="flex:1 1 220px"><span class="row" style="margin:0"><button class="btn sm" data-act="keysave">저장</button><button class="btn sm" data-act="keyclear">지우기</button></span><span class="muted" id="keyNote" style="flex-basis:100%"></span></div>
     <div class="setrow"><div style="flex:1 1 240px"><b>진도 백업</b><p class="muted" style="margin:2px 0 0">다른 기기나 다른 버전(Claude 안 버전과 웹앱 버전)으로 진도를 옮길 때 써요.</p></div><span class="row" style="margin:0"><button class="btn sm" data-act="bkcopy">백업 코드 복사</button><button class="btn sm" data-act="bkfile" data-env="standalone">파일로 저장</button></span></div>
     <div class="setrow" style="display:block"><textarea id="bkIn" class="inp" rows="3" aria-label="백업 코드" placeholder="백업 코드를 붙여 넣고 가져오기를 누르세요. 지금 기록과 합쳐지고, 같은 레슨은 더 높은 점수가 남아요."></textarea><div class="row"><button class="btn sm" data-act="bkload">가져오기</button><label class="btn sm" data-env="standalone">백업 파일 선택<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></label></div></div>
+    <div class="setrow" data-env="standalone"><span class="muted" id="diag"></span></div>
     <div class="setrow"><span class="muted" id="syncNote">저장소 연결 중…</span></div>
   </details>
 </div></section>
@@ -397,10 +399,30 @@ function loadQ(q){
 let tts=null,VO=null;
 function loadVoices(){try{const vs=speechSynthesis.getVoices();VO=vs.find(v=>/en[-_]US/i.test(v.lang)&&/Samantha|Ava|Allison|Google US/i.test(v.name))||vs.find(v=>/en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
 try{loadVoices();speechSynthesis.addEventListener("voiceschanged",loadVoices)}catch(e){}
-function synth(text,rate){
-  try{const ss=window.speechSynthesis;if(!ss){toast("이 기기에서는 소리를 재생할 수 없어요");return Promise.resolve()}
-    ss.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate;if(VO)u.voice=VO;
-    return new Promise(r=>{u.onend=u.onerror=()=>r();ss.speak(u)})}catch(e){return Promise.resolve()}
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const STANDALONE=navigator.standalone===true||!!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+let ttsWarned=false;
+/* iPadOS drops an utterance queued right after cancel(), so cancel only when something is playing and speak a moment later. */
+function synth(text,rate,retry){
+  const ss=window.speechSynthesis;
+  if(!ss||typeof SpeechSynthesisUtterance==="undefined"){toast("이 기기에서는 소리를 재생할 수 없어요");return Promise.resolve()}
+  return new Promise(done=>{
+    let started=false;
+    const go=()=>{
+      try{
+        const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate;u.volume=1;
+        if(VO&&!IOS&&!retry)u.voice=VO;
+        u.onstart=()=>{started=true};u.onend=u.onerror=()=>done();
+        ss.speak(u);try{ss.resume()}catch(e){}
+        setTimeout(()=>{
+          if(started||ss.speaking)return;
+          if(!retry){try{ss.cancel()}catch(e){}setTimeout(()=>synth(text,rate,true).then(done),200)}
+          else{if(!ttsWarned){ttsWarned=true;toast("소리가 안 나면 제어 센터의 무음 모드(종 모양)와 볼륨을 확인해 주세요")}done()}
+        },1600);
+      }catch(e){done()}
+    };
+    if(ss.speaking||ss.pending){try{ss.cancel()}catch(e){}setTimeout(go,150)}else go();
+  });
 }
 function say(text,slow){
   const rate=S.rate*(slow?.75:1);
@@ -410,7 +432,7 @@ function say(text,slow){
 function hush(){try{tts&&tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 
 /* ---------- voice in ---------- */
-let dict=null,listening=false,act=null,AI="wait",sample=null;
+let micFails=0,dict=null,listening=false,act=null,AI="wait",sample=null;
 function micHint(){return dict?"말하기 버튼을 누르고 영어로 말해요.":"입력칸을 누른 뒤 English 키보드의 마이크 키로 말해요."}
 function boxHTML(label,rows){return `<div class="say"><textarea id="say" rows="${rows||2}" lang="en" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="내가 말한 영어" placeholder="여기를 누르고 영어로 말해 보세요"></textarea>
 <div class="say-row"><span class="muted" id="hint">${micHint()}</span><button class="btn sm mic" id="mic" ${dict?"":"hidden"}>${IC.mic}<span>${listening?"멈추기":"말하기"}</span></button><button class="btn sm" id="clr">지우기</button><button class="btn sm pri" id="chk">${label||"채점"}</button></div></div><div class="res" id="res" aria-live="polite"></div>`}
@@ -429,12 +451,18 @@ function bindBox(onCheck,auto){
   };
   if(L&&L.busy)$("#chk").disabled=true;
 }
-function refreshMic(){const m=$("#mic"),h=$("#hint");if(m)m.hidden=!dict;if(h)h.textContent=micHint()}
+function refreshMic(){const m=$("#mic"),h=$("#hint");if(m)m.hidden=!dict;if(h)h.textContent=micHint();diag()}
 function onDict(d){
   dict=d;
   d.onPartial(({text})=>{if(act)act.ta.value=(act.base?act.base+" ":"")+text});
   d.onFinal(({text})=>{if(!act)return;act.base=(act.base?act.base+" ":"")+text;act.ta.value=act.base});
-  d.onState(({state})=>{const on=state==="listening",was=listening;listening=on;const m=$("#mic");if(m){m.classList.toggle("on",on);m.querySelector("span").textContent=on?"멈추기":"말하기"}
+  d.onState(({state,reason})=>{const on=state==="listening",was=listening;listening=on;const m=$("#mic");if(m){m.classList.toggle("on",on);m.querySelector("span").textContent=on?"멈추기":"말하기"}
+    if(was&&!on&&(reason==="nomatch"||reason==="network"||reason==="denied")){
+      micFails++;
+      if(reason==="denied"||micFails>=2){dict=null;refreshMic();toast("이 화면에서는 말하기 버튼이 음성을 받지 못해요. 키보드의 마이크 키로 말해 주세요")}
+      else toast(reason==="network"?"음성 인식 서버에 연결하지 못했어요. 다시 눌러 보세요":"음성을 알아듣지 못했어요. 버튼을 누르고 바로 또렷하게 말해 보세요");
+      return}
+    if(was&&!on)micFails=0;
     if(was&&!on&&act&&act.auto&&act.ta.isConnected&&act.ta.value.trim())act.go()});
   refreshMic();
 }
@@ -779,20 +807,22 @@ function makeDict(){
   return{
     onPartial(f){P=f},onFinal(f){F=f},onState(f){St=f},
     start(){return new Promise((res,rej)=>{
-      let started=false,to=null;
+      let started=false,to=null,cap=null,got=false,err="";
       try{
         rec=new R();rec.lang="en-US";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
         to=setTimeout(()=>{if(!started){try{rec.abort()}catch(e){}rej({code:"unavailable"})}},10000);
-        rec.onstart=()=>{started=true;clearTimeout(to);St({state:"listening"});res()};
-        rec.onresult=e=>{let fin="",part="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else part+=t}if(fin.trim())F({text:fin.trim()});else if(part.trim())P({text:part.trim()})};
-        rec.onerror=e=>{if(!started){clearTimeout(to);rej({code:e.error==="not-allowed"||e.error==="service-not-allowed"?"not_granted":"unavailable"})}};
-        rec.onend=()=>{clearTimeout(to);if(started)St({state:"idle",reason:"stopped"});if(stopReq){stopReq();stopReq=null}};
+        rec.onstart=()=>{started=true;clearTimeout(to);cap=setTimeout(()=>{try{rec.stop()}catch(e){}},15000);St({state:"listening"});res()};
+        rec.onresult=e=>{got=true;let fin="",part="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else part+=t}if(fin.trim())F({text:fin.trim()});else if(part.trim())P({text:part.trim()})};
+        rec.onerror=e=>{err=e.error||"error";if(!started){clearTimeout(to);rej({code:err==="not-allowed"||err==="service-not-allowed"?"not_granted":"unavailable"})}};
+        rec.onend=()=>{clearTimeout(to);clearTimeout(cap);if(started)St({state:"idle",reason:got?"stopped":err==="network"?"network":err==="not-allowed"||err==="service-not-allowed"?"denied":stopReq&&!err?"stopped":"nomatch"});if(stopReq){stopReq();stopReq=null}};
         rec.start();
       }catch(e){clearTimeout(to);rej({code:"unavailable"})}
     })},
     stop(){return new Promise(r=>{if(!rec){r();return}stopReq=r;try{rec.stop()}catch(e){r()}})}
   };
 }
+function diag(){const e=$("#diag");if(!e)return;let n=0;try{n=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).length}catch(x){}
+  e.textContent=`점검: ${STANDALONE?"홈 화면 앱으로 실행 중":"브라우저 탭에서 실행 중"} · 영어 음성 ${n}개 · 앱 안 말하기 버튼 ${dict?"사용 가능":"없음(키보드 마이크 키 사용)"}`}
 function keyNote(){const n=$("#keyNote");if(n)n.textContent=apiKey()?"API 키가 저장돼 있어요. AI 대화를 쓸 수 있어요.":"API 키가 없어서 AI 대화 대신 혼자 말하기로 연습해요."}
 
 let tt=null;
@@ -849,7 +879,8 @@ renderHome();
 {const c0=curId();if(c0&&ready(c0))loadQ(info(c0).q).catch(()=>{})}
 if(ENV==="standalone"){
   setSync("local");sample=makeSample();AI=apiKey()?"on":"off";keyNote();
-  {const d=makeDict();if(d)onDict(d)}
+  {const d=STANDALONE?null:makeDict();if(d)onDict(d)}
+  diag();try{speechSynthesis.addEventListener("voiceschanged",diag)}catch(e){}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }else{

@@ -53,13 +53,14 @@ if(fs.existsSync(tpl)){
   dataFiles.forEach(f=>fs.copyFileSync(path.join(root,'data',f),path.join(site,'data',f)));
   ['icon-180.png','icon-192.png','icon-512.png','icon-512-maskable.png'].forEach(f=>{const src=path.join(dir,'icons',f);if(fs.existsSync(src))fs.copyFileSync(src,path.join(site,'icons',f))});
   fs.writeFileSync(path.join(site,'manifest.webmanifest'),JSON.stringify({name:"매일 말하기 - 52주 영어 말하기",short_name:"매일 말하기",lang:"ko",start_url:"./",scope:"./",display:"standalone",background_color:"#ffffff",theme_color:"#e0412b",icons:[{src:"icons/icon-192.png",sizes:"192x192",type:"image/png"},{src:"icons/icon-512.png",sizes:"512x512",type:"image/png"},{src:"icons/icon-512-maskable.png",sizes:"512x512",type:"image/png",purpose:"maskable"}]},null,2));
-  const h=crypto.createHash('sha1');h.update(sa);dataFiles.forEach(f=>h.update(fs.readFileSync(path.join(site,'data',f))));const ver=h.digest('hex').slice(0,10);
-  const coreFiles=["./","index.html","manifest.webmanifest","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png",...dataFiles.map(f=>"data/"+f)];
+  const h=crypto.createHash('sha1');h.update(sa);h.update(fs.readFileSync(path.join(dir,'asr-worker.js')));dataFiles.forEach(f=>h.update(fs.readFileSync(path.join(site,'data',f))));const ver=h.digest('hex').slice(0,10);
+  fs.copyFileSync(path.join(dir,'asr-worker.js'),path.join(site,'asr-worker.js'));
+  const coreFiles=["./","index.html","asr-worker.js","manifest.webmanifest","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png",...dataFiles.map(f=>"data/"+f)];
   fs.writeFileSync(path.join(site,'sw.js'),`// 매일 말하기 service worker: network first for app files, cached copy when offline
-const V="speak-${ver}";
+const V="speak-${ver}",CDN="speak-cdn-1";
 const CORE=${JSON.stringify(coreFiles)};
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==CDN).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
   const r=e.request;if(r.method!=="GET")return;
   const u=new URL(r.url);
@@ -67,7 +68,7 @@ self.addEventListener("fetch",e=>{
     e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(r,c))}return res})
       .catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||(r.mode==="navigate"?caches.match("index.html"):null)).then(m=>m||Response.error())));
   }else if(/^(fonts\\.googleapis\\.com|fonts\\.gstatic\\.com|cdn\\.jsdelivr\\.net)$/.test(u.host)){
-    e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{const c=res.clone();caches.open(V).then(x=>x.put(r,c));return res})));
+    e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok||res.type==="opaque"){const c=res.clone();caches.open(CDN).then(x=>x.put(r,c))}return res})));
   }
 });
 `);

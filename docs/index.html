@@ -121,15 +121,16 @@ label.sw{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer
       <li>말을 멈추면 2초 뒤 자동으로 채점돼요. 빨간 물결 밑줄 단어는 기기가 알아듣지 못한 단어이니, 그 발음을 다시 연습해요.</li>
       <li>외장 키보드를 쓴다면 화면 아래 단축 막대의 받아쓰기 버튼을 누르면 돼요.</li>
       <li data-env="artifact">컴퓨터의 크롬이나 Claude 데스크톱 앱에서는 입력칸 옆에 <b>말하기</b> 버튼이 따로 나타나요.</li>
-      <li data-env="standalone">Safari 탭에서 열면 입력칸 옆에 <b>말하기</b> 버튼이 나타날 수 있어요. 홈 화면 앱에서는 iPadOS가 이 버튼을 막는 경우가 있어서, 그때는 버튼이 저절로 사라지고 키보드 받아쓰기를 쓰면 돼요.</li>
+      <li data-env="standalone">위 방법 대신 레슨의 <b>말하기 시작</b> 버튼을 한 번 누르면 원어민 문장 → 내 차례(마이크 자동으로 켜짐) → 채점 → 다음 문장이 저절로 이어져요. 처음 한 번은 마이크 허용과 음성 인식 모델 다운로드(약 100MB)가 필요하니 와이파이에서 해 주세요. 모델은 아이패드 안에서만 돌아서 녹음이 밖으로 나가지 않아요.</li>
+      <li data-env="standalone">홈 화면 웹 앱에서 마이크가 소리를 못 받으면, 아이콘을 지우고 Safari에서 다시 <b>홈 화면에 추가</b>하되 <b>웹 앱으로 열기</b>를 꺼 주세요. Safari로 열려야 마이크가 더 안정적이에요.</li>
     </ol>
   </details>
   <details id="install" data-env="standalone">
     <summary>홈 화면에 앱으로 설치</summary>
     <ol>
       <li>아이패드 <b>Safari</b>에서 이 주소를 열어요.</li>
-      <li>주소창 옆 <b>공유</b> 버튼을 누르고 <b>홈 화면에 추가</b>를 골라요. '웹 앱으로 열기' 항목이 보이면 켜 두세요.</li>
-      <li>홈 화면의 <b>매일 말하기</b> 아이콘으로 실행하면 주소창 없이 앱처럼 열려요. 한 번 연 뒤에는 인터넷 없이도 열려요(AI 대화 제외).</li>
+      <li>주소창 옆 <b>공유</b> 버튼을 누르고 <b>홈 화면에 추가</b>를 골라요. 이때 <b>'웹 앱으로 열기'는 끄는 걸 권장해요.</b> 아이패드가 홈 화면 웹 앱의 마이크·오디오를 다시 열 때 막는 문제가 보고돼 있어서, Safari로 열리는 편이 말하기 기능이 안정적이에요.</li>
+      <li>홈 화면의 <b>매일 말하기</b> 아이콘으로 바로 열 수 있어요. 한 번 연 뒤에는 인터넷 없이도 열려요(AI 대화 제외). 웹 앱과 Safari는 학습 기록을 따로 저장하니, 옮길 땐 진도 백업을 쓰세요.</li>
       <li>학습 기록은 이 아이패드 안에만 저장돼요. 기기를 바꾸기 전에 설정의 <b>진도 백업</b>을 해 두세요.</li>
     </ol>
   </details>
@@ -143,6 +144,7 @@ label.sw{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer
     <div class="setrow" data-env="standalone"><input id="apiKey" class="inp" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-로 시작하는 키" aria-label="Anthropic API 키" style="flex:1 1 220px"><span class="row" style="margin:0"><button class="btn sm" data-act="keysave">저장</button><button class="btn sm" data-act="keyclear">지우기</button></span><span class="muted" id="keyNote" style="flex-basis:100%"></span></div>
     <div class="setrow"><div style="flex:1 1 240px"><b>진도 백업</b><p class="muted" style="margin:2px 0 0">다른 기기나 다른 버전(Claude 안 버전과 웹앱 버전)으로 진도를 옮길 때 써요.</p></div><span class="row" style="margin:0"><button class="btn sm" data-act="bkcopy">백업 코드 복사</button><button class="btn sm" data-act="bkfile" data-env="standalone">파일로 저장</button></span></div>
     <div class="setrow" style="display:block"><textarea id="bkIn" class="inp" rows="3" aria-label="백업 코드" placeholder="백업 코드를 붙여 넣고 가져오기를 누르세요. 지금 기록과 합쳐지고, 같은 레슨은 더 높은 점수가 남아요."></textarea><div class="row"><button class="btn sm" data-act="bkload">가져오기</button><label class="btn sm" data-env="standalone">백업 파일 선택<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></label></div></div>
+    <div class="setrow" data-env="standalone"><div style="flex:1 1 240px"><b>음성 인식 모델</b><p class="muted" style="margin:2px 0 0" id="asrNote">말하기 시작을 처음 누를 때 받아요(약 100MB, 한 번만). 와이파이에서 미리 받아 둘 수 있어요.</p></div><button class="btn sm" data-act="asrload">미리 받기</button></div>
     <div class="setrow" data-env="standalone"><span class="muted" id="diag"></span></div>
     <div class="setrow"><span class="muted" id="syncNote">저장소 연결 중…</span></div>
   </details>
@@ -171,6 +173,9 @@ label.sw{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer
 .say textarea{width:100%;border:0;background:none;color:var(--ink);font-size:22px;line-height:1.4;resize:none;outline:none;min-height:66px;padding:4px}
 .say-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center}.say-row .muted{margin-right:auto;flex:1 1 200px}
 .mic.on{background:var(--bad);color:#fff;border-color:transparent}
+.mic.big{min-height:54px;padding:0 22px;font-size:17px;background:var(--c);color:var(--onc);border-color:transparent}.mic.big.on{background:var(--bad);color:#fff}
+.vstat{display:flex;align-items:center;gap:10px;flex:1 1 220px;font-size:15px;font-weight:600;color:var(--mut);min-height:44px}.vstat.live{color:var(--ink)}
+.lvl{width:56px;height:8px;border-radius:4px;background:var(--line);overflow:hidden;flex:none}.lvl i{display:block;height:100%;width:0;background:var(--c);transition:width .08s}
 .res:empty{display:none}.res{margin-top:16px}
 .score{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.score b{font-size:44px;line-height:1;font-family:"Atkinson Hyperlegible",sans-serif}
 .score.good b{color:var(--good)}.score.mid b{color:var(--l2)}.score.low b{color:var(--bad)}.score em{font-style:normal;font-weight:600;margin-left:8px}
@@ -402,26 +407,26 @@ try{loadVoices();speechSynthesis.addEventListener("voiceschanged",loadVoices)}ca
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const STANDALONE=navigator.standalone===true||!!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
 let ttsWarned=false;
-/* iPadOS drops an utterance queued right after cancel(), so cancel only when something is playing and speak a moment later. */
-function synth(text,rate,retry){
+/* iPadOS drops an utterance queued right after cancel(), so cancel only when something is playing and speak a moment later.
+   Never restart a sentence on our own: that caused audible cut-and-restart stutter. Resolve on end, or when the engine reports idle. */
+function synth(text,rate){
   const ss=window.speechSynthesis;
   if(!ss||typeof SpeechSynthesisUtterance==="undefined"){toast("이 기기에서는 소리를 재생할 수 없어요");return Promise.resolve()}
   return new Promise(done=>{
-    let started=false;
+    let started=false,fin=false,iv=null;
+    const end=()=>{if(fin)return;fin=true;clearInterval(iv);done()};
     const go=()=>{
       try{
-        const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate;u.volume=1;
-        if(VO&&!IOS&&!retry)u.voice=VO;
-        u.onstart=()=>{started=true};u.onend=u.onerror=()=>done();
-        ss.speak(u);try{ss.resume()}catch(e){}
-        setTimeout(()=>{
-          if(started||ss.speaking)return;
-          if(!retry){try{ss.cancel()}catch(e){}setTimeout(()=>synth(text,rate,true).then(done),200)}
-          else{if(!ttsWarned){ttsWarned=true;toast("소리가 안 나면 제어 센터의 무음 모드(종 모양)와 볼륨을 확인해 주세요")}done()}
-        },1600);
-      }catch(e){done()}
+        const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate;
+        if(VO&&!IOS)u.voice=VO;
+        u.onstart=()=>{started=true};u.onend=u.onerror=end;
+        ss.speak(u);
+        let idle=0;iv=setInterval(()=>{if(ss.speaking){started=true;idle=0}else if(started&&++idle>=2)end()},250);
+        setTimeout(()=>{if(!started&&!fin){if(!ttsWarned){ttsWarned=true;toast("소리가 안 나면 제어 센터의 무음 모드(종 모양)와 볼륨을 확인해 주세요")}end()}},2500);
+        setTimeout(end,2000+text.length*140/Math.max(.5,rate));
+      }catch(e){end()}
     };
-    if(ss.speaking||ss.pending){try{ss.cancel()}catch(e){}setTimeout(go,150)}else go();
+    if(ss.speaking||ss.pending){try{ss.cancel()}catch(e){}setTimeout(go,120)}else go();
   });
 }
 function say(text,slow){
@@ -433,12 +438,13 @@ function hush(){try{tts&&tts.stop()}catch(e){}try{window.speechSynthesis&&speech
 
 /* ---------- voice in ---------- */
 let micFails=0,dict=null,listening=false,act=null,AI="wait",sample=null;
-function micHint(){return dict?"말하기 버튼을 누르고 영어로 말해요.":"입력칸을 누른 뒤 English 키보드의 마이크 키로 말해요."}
-function boxHTML(label,rows){return `<div class="say"><textarea id="say" rows="${rows||2}" lang="en" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="내가 말한 영어" placeholder="여기를 누르고 영어로 말해 보세요"></textarea>
-<div class="say-row"><span class="muted" id="hint">${micHint()}</span><button class="btn sm mic" id="mic" ${dict?"":"hidden"}>${IC.mic}<span>${listening?"멈추기":"말하기"}</span></button><button class="btn sm" id="clr">지우기</button><button class="btn sm pri" id="chk">${label||"채점"}</button></div></div><div class="res" id="res" aria-live="polite"></div>`}
+function micHint(){return ENV==="standalone"?"키보드의 마이크 키로 말하거나 직접 입력해도 돼요.":dict?"말하기 버튼을 누르고 영어로 말해요.":"입력칸을 누른 뒤 English 키보드의 마이크 키로 말해요."}
+function micBar(hint){const on=vsLive();return ENV!=="standalone"?"":`<div class="say-row" style="justify-content:flex-start;margin-bottom:8px"><button class="btn mic big${on?" on":""}" id="mic">${IC.mic}<span>${on?"멈추기":"말하기 시작"}</span></button><div class="vstat${on?" live":""}" id="vsStatus" aria-live="polite"><span class="lvl" aria-hidden="true"><i id="lvl"></i></span><span id="vsText">${on?esc(VSTXT):esc(hint||"한 번 누르면 듣기 · 말하기 · 채점이 자동으로 이어져요")}</span></div></div>`}
+function boxHTML(label,rows){const sa=ENV==="standalone";return `<div class="say">${micBar()}<textarea id="say" rows="${rows||2}" lang="en" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="내가 말한 영어" placeholder="여기를 누르고 영어로 말해 보세요"></textarea>
+<div class="say-row"><span class="muted" id="hint">${micHint()}</span>${sa?"":`<button class="btn sm mic" id="mic" ${dict?"":"hidden"}>${IC.mic}<span>${listening?"멈추기":"말하기"}</span></button>`}<button class="btn sm" id="clr">지우기</button><button class="btn sm pri" id="chk">${label||"채점"}</button></div></div><div class="res" id="res" aria-live="polite"></div>`}
 function bindBox(onCheck,auto){
   const ta=$("#say");if(!ta)return;let t=null;
-  act={ta,base:"",auto,last:"",go:()=>{const v=ta.value.trim();if(!v){toast("먼저 영어로 말하거나 입력해 주세요");return}act.last=v;onCheck(v)}};
+  act={ta,base:"",auto,last:"",go:()=>{const v=ta.value.trim();if(!v){toast("먼저 영어로 말하거나 입력해 주세요");return}act.last=v;onCheck(v)},check:v=>{ta.value=v;act.last=v;return onCheck(v)}};
   ta.addEventListener("input",()=>{clearTimeout(t);if(auto&&S.auto&&!listening)t=setTimeout(()=>{const v=ta.value.trim();if(v&&v!==act.last)act.go()},2000)});
   ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&ta.rows<3){e.preventDefault();clearTimeout(t);act.go()}});
   $("#chk").onclick=()=>{clearTimeout(t);act.go()};
@@ -451,7 +457,7 @@ function bindBox(onCheck,auto){
   };
   if(L&&L.busy)$("#chk").disabled=true;
 }
-function refreshMic(){const m=$("#mic"),h=$("#hint");if(m)m.hidden=!dict;if(h)h.textContent=micHint();diag()}
+function refreshMic(){const m=$("#mic"),h=$("#hint");if(m&&ENV!=="standalone")m.hidden=!dict;if(h)h.textContent=micHint();diag()}
 function onDict(d){
   dict=d;
   d.onPartial(({text})=>{if(act)act.ta.value=(act.base?act.base+" ":"")+text});
@@ -532,7 +538,7 @@ async function openItem(id){
   if(f.kind==="review")L.items=reviewItems();
   renderLesson();
 }
-function goHome(){hush();if(L&&L.ctl)try{L.ctl.abort()}catch(e){}L=null;act=null;view="home";$("#lesson").hidden=true;$("#home").hidden=false;renderHome();window.scrollTo(0,0)}
+function goHome(){endVS(null);MIC.close();hush();if(L&&L.ctl)try{L.ctl.abort()}catch(e){}L=null;act=null;view="home";$("#lesson").hidden=true;$("#home").hidden=false;renderHome();window.scrollTo(0,0)}
 function stepDone(j){
   const r=S.days[L.id]||{},s=r.s||{};
   if(L.kind==="lesson"){const d=CONTENT[L.id];return j===0?!!r.e:j===1?d.s.every((_,k)=>s[k]!=null):j===2?!!r.r:!!r.a}
@@ -576,11 +582,12 @@ function paneShadow(){
     const g=grade(en,v),r=rec(L.id);r.s[L.sh]=Math.max(r.s[L.sh]??0,g.sc);pushDay(L.id);
     $("#res").innerHTML=resultHTML(g,v)+`<div class="row end">${!last?`<button class="btn${g.sc>=70?" pri":""}" data-act="shnext">다음 문장</button>`:stepDone(1)?`<button class="btn pri" data-step="2">역할극으로 가기</button>`:""}</div>`;
     $("#pips").innerHTML=pipsHTML(d.s.length,L.sh,"pip",sc());$("#best").textContent=bestTxt();renderTabs();renderFoot();
+    return g;
   },true);
 }
 function paneRole(){
   const R=CONTENT[L.id].r,ls=R.l,P=$("#pane");
-  if(!L.rs){P.innerHTML=`<div class="scene"><span class="lab">역할극 · 상대 ${esc(R.w)}</span><p>${esc(R.k)}</p><p class="muted">상대 대사는 소리로 들려요. 내 차례에는 한국어 힌트를 보고 영어로 말해요. 정답은 말해 본 뒤에 확인해요.</p></div><button class="btn pri" data-act="rstart">역할극 시작</button>`;return}
+  if(!L.rs){P.innerHTML=`<div class="scene"><span class="lab">역할극 · 상대 ${esc(R.w)}</span><p>${esc(R.k)}</p><p class="muted">상대 대사는 소리로 들려요. 내 차례에는 한국어 힌트를 보고 영어로 말해요. 정답은 말해 본 뒤에 확인해요.</p></div>${ENV==="standalone"?`<div class="say">${micBar("한 번 누르면 상대 대사 → 내 대사 → 채점이 끝까지 자동으로 이어져요")}</div><div class="row"><button class="btn" data-act="rstart">버튼 없이 직접 진행하기</button></div>`:'<button class="btn pri" data-act="rstart">역할극 시작</button>'}`;return}
   let h='<div class="chat">';
   for(let j=0;j<Math.min(L.rt,ls.length);j++){
     const[w,en]=ls[j];
@@ -604,6 +611,7 @@ function paneRole(){
     L.rlog[L.rt]={said:v,sc:Math.max(g.sc,(L.rlog[L.rt]||{}).sc||0)};showAnswer(en);
     const nb=$("#rnext");nb.classList.add("pri");nb.textContent="다음 대사";
     $("#res").innerHTML=resultHTML(g,v,true);
+    return g;
   },true);
 }
 function showAnswer(en){L.show=true;const a=$("#ans");a.className="ans";a.textContent=en;$("#reveal").textContent="정답 가리기";$("#ansplay").hidden=false}
@@ -612,8 +620,9 @@ function advance(){
   while(L.rt<ls.length&&ls[L.rt][0]==="p"){lines.push(ls[L.rt][1]);L.rt++}
   if(L.rt>=ls.length){const r=rec(L.id);if(!r.r){r.r=1;pushDay(L.id)}}
   renderPane();renderTabs();renderFoot();
-  if(lines.length)say(lines.join(" "));
+  const sp=lines.length?say(lines.join(" ")):Promise.resolve();
   const t=document.querySelector(".turn,.done-card");if(t)t.scrollIntoView({block:"center",behavior:"smooth"});
+  return sp;
 }
 
 /* ---------- weekly review ---------- */
@@ -640,6 +649,7 @@ function paneReview(){
     showAnswer(x.en);
     $("#res").innerHTML=resultHTML(g,v,true)+(k<it.length-1?`<div class="row end"><button class="btn${g.sc>=55?" pri":""}" data-act="rvnext">다음 문장</button></div>`:"");
     $("#pips").innerHTML=pipsHTML(it.length,k,"rpip",sc());$("#best").textContent=`이 문장 복습 점수 ${r.s[k]}점`;renderTabs();renderFoot();
+    return g;
   },true);
 }
 
@@ -659,7 +669,7 @@ function paneSpeech(){
   ${boxHTML("다 말했어요",4)}`;
   const ta=$("#say");if(L.speech)ta.value=L.speech;
   bindBox(v=>{L.speech=v;L.sfb=null;const n=v.split(/\s+/).filter(Boolean).length,r=rec(L.id);if(n>(r.m||0)){r.m=n;pushDay(L.id)}
-    $("#res").innerHTML=speechRes();renderTabs();renderFoot()},false);
+    $("#res").innerHTML=speechRes();renderTabs();renderFoot();return n},false);
   if(L.speech)$("#res").innerHTML=speechRes();
 }
 
@@ -668,7 +678,7 @@ function talkSrc(){const c=CONTENT[L.id];return L.kind==="lesson"?c.a:{k:c.k,s:c
 function paneTalk(){
   const a=talkSrc(),P=$("#pane");
   if(AI!=="on"||L.self)return paneSelf();
-  if(!L.cs){P.innerHTML=`<div class="scene"><span class="lab">AI 프리토킹 · 선택</span><p>${esc(a.k)}</p><p class="muted">AI가 상대 역할을 맡아요. 서너 번 주고받은 뒤 피드백을 받아 보세요. 대화 내용은 Claude에게 보내져 답을 만들어요${ENV==="standalone"?" (API 요금 발생)":""}.</p></div><div class="row"><button class="btn pri" data-act="astart">대화 시작</button><button class="btn" data-act="aself">혼자 말하기로 연습</button></div>`;return}
+  if(!L.cs){P.innerHTML=`<div class="scene"><span class="lab">AI 프리토킹 · 선택</span><p>${esc(a.k)}</p><p class="muted">AI가 상대 역할을 맡아요. 서너 번 주고받은 뒤 피드백을 받아 보세요. 대화 내용은 Claude에게 보내져 답을 만들어요${ENV==="standalone"?" (API 요금 발생)":""}.</p></div>${ENV==="standalone"?`<div class="say">${micBar("한 번 누르면 AI 질문 → 내 대답 → AI 답변이 자동으로 이어져요")}</div>`:""}<div class="row"><button class="btn${ENV==="standalone"?"":" pri"}" data-act="astart">${ENV==="standalone"?"직접 입력으로 대화하기":"대화 시작"}</button><button class="btn" data-act="aself">혼자 말하기로 연습</button></div>`;return}
   const n=L.chat.filter(m=>m.role==="user").length;
   let h='<div class="chat">'+L.chat.map(m=>m.role==="assistant"?`<div class="msg them"><span class="who">AI 상대</span><p class="en">${esc(m.content)}</p><button class="icon" data-say="${esc(m.content)}" aria-label="다시 듣기">${IC.play}</button></div>`:`<div class="msg me"><p class="en">${esc(m.content)}</p></div>`).join("");
   if(L.busy&&!L.fbing)h+=`<div class="msg them"><span class="who">AI 상대</span><p class="en typing" id="typing">…</p></div>`;
@@ -689,6 +699,7 @@ function paneSelf(){
     const n=v.split(/\s+/).filter(Boolean).length;
     $("#res").innerHTML=`<div class="score ${n>=15?"good":"mid"}"><b>${n}</b><span>단어</span><em>${n>=15?"충분히 길게 말했어요!":"조금 더 길게, 이유나 예시를 붙여 보세요."}</em></div>`;
     if(n>=8){const r=rec(L.id);if(!r.a){r.a=1;pushDay(L.id);renderTabs();renderFoot()}}
+    return n;
   },false);
 }
 function sysPrompt(){
@@ -713,7 +724,7 @@ async function send(text){
     const r=await sample([{role:"user",content:sysPrompt()},...me.chat],{modelTier:"quick",cache:false,signal:ctl.signal,onText:({text})=>{const b=$("#typing");if(b&&L===me)b.textContent=text}});
     const reply=String((r&&r.text)||"").trim()||"Sorry, could you say that again?";
     me.chat.push({role:"assistant",content:reply});me.busy=false;
-    if(L===me&&me.step===OPT[me.kind]){paneTalk();renderFoot();say(reply)}
+    if(L===me&&me.step===OPT[me.kind]){paneTalk();renderFoot();await say(reply)}
   }catch(e){
     me.busy=false;me.chat.pop();const c=e&&e.code;
     if(c==="not_granted"&&ENV!=="standalone"){AI="off";toast("AI 대화가 허용되지 않아 혼자 말하기로 바꿨어요")}
@@ -769,6 +780,206 @@ function finish(){
   $("#modal").hidden=false;
 }
 
+/* ---------- hands-free speaking (web app): mic + on-device Whisper ---------- */
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+const ASR={w:null,ready:false,loading:null,dev:"",cached:false,seq:0,cb:{},files:{},onprog:null,
+  init(){if(this.w)return;this.w=new Worker("asr-worker.js",{type:"module"});
+    this.w.onmessage=e=>{const m=e.data;
+      if(m.type==="progress"){this.files[m.file]=[m.loaded||0,m.total||0];let a=0,b=0;for(const[x,y]of Object.values(this.files)){a+=x;b+=y}if(this.onprog)this.onprog(a,b)}
+      else if(m.type==="ready"){this.ready=true;this.cached=true;this.dev=m.device;if(this._res)this._res();diag()}
+      else if(m.type==="error"){if(this._rej)this._rej(new Error(m.message))}
+      else if(m.type==="result"){const f=this.cb[m.id];delete this.cb[m.id];if(f)f(m)}};
+    this.w.onerror=()=>{if(this._rej)this._rej(new Error("worker"))}},
+  load(){if(this.ready)return Promise.resolve();
+    if(!this.loading){this.init();this.loading=new Promise((res,rej)=>{this._res=res;this._rej=e=>{this.loading=null;rej(e)}});this.w.postMessage({type:"load"})}
+    return this.loading},
+  transcribe(audio){return new Promise((res,rej)=>{const id=++this.seq;this.cb[id]=m=>m.error?rej(new Error(m.error)):res(m.text||"");this.w.postMessage({type:"run",id,audio},[audio.buffer])})}
+};
+function to16k(frames,sr){
+  let n=0;for(const f of frames)n+=f.length;const x=new Float32Array(n);let o=0;for(const f of frames){x.set(f,o);o+=f.length}
+  const r=sr/16000,m=Math.floor(n/r),out=new Float32Array(m);let peak=0;
+  for(let i=0;i<m;i++){const a=Math.floor(i*r),b=Math.max(a+1,Math.min(n,Math.floor((i+1)*r)));let t=0;for(let j=a;j<b;j++)t+=x[j];out[i]=t/(b-a);const q=Math.abs(out[i]);if(q>peak)peak=q}
+  if(peak>0&&peak<.5){const g=Math.min(8,.7/peak);for(let i=0;i<m;i++)out[i]*=g}
+  return out;
+}
+function cleanASR(t,sec){
+  t=String(t||"").replace(/\[[^\]]*\]|\([^)]*\)|\*[^*]*\*|♪/g," ").replace(/\s+/g," ").trim();
+  if(sec<1.2&&/^(you|thank you|thanks|bye|okay|so|uh|um)[.!]?$/i.test(t))return"";
+  return /[a-z0-9]/i.test(t)?t:"";
+}
+function micErr(e){const n=e&&e.name;return n==="NotAllowedError"?"마이크 사용이 허용되지 않았어요. 아이패드 설정 › 앱 › Safari › 마이크에서 허용해 주세요":n==="NoAudio"?"마이크 소리를 받지 못했어요. 홈 화면 웹 앱이라면 Safari에서 열어 주세요(설치 안내 참고)":"마이크를 열지 못했어요"}
+const MIC={ctx:null,proc:null,src:null,stream:null,armed:null,frames:0,nf:.004,pre:[],fb:null,fi:0,verified:false,lastLvl:0,
+  ensureCtx(){
+    if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;this.ctx=new AC();
+      this.fb=new Float32Array(Math.round(this.ctx.sampleRate*.03));
+      this.proc=this.ctx.createScriptProcessor(2048,1,1);
+      this.proc.onaudioprocess=e=>{e.outputBuffer.getChannelData(0).fill(0);this.frames++;if(this.src)this.feed(e.inputBuffer.getChannelData(0))};
+      this.proc.connect(this.ctx.destination)}
+    try{this.ctx.resume()}catch(e){}
+  },
+  async openStream(){
+    this.ensureCtx();
+    if(!this.stream){
+      this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+      this.src=this.ctx.createMediaStreamSource(this.stream);this.src.connect(this.proc);this.pre=[];this.fi=0;
+    }
+    if(this.ctx.state!=="running")await this.ctx.resume();
+    if(!this.verified){const f0=this.frames;await pause(900);if(this.frames===f0){this.releaseStream();throw{name:"NoAudio"}}this.verified=true}
+  },
+  releaseStream(){try{this.src&&this.src.disconnect()}catch(e){}this.src=null;if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null}lvl(0)},
+  close(){this.armed=null;this.releaseStream()},
+  feed(x){const F=this.fb.length;for(let i=0;i<x.length;i++){this.fb[this.fi++]=x[i];if(this.fi>=F){this.frame(this.fb.slice());this.fi=0}}},
+  frame(f){
+    let s=0;for(let i=0;i<f.length;i++)s+=f[i]*f[i];const rms=Math.sqrt(s/f.length);
+    const now=performance.now();if(now-this.lastLvl>70){this.lastLvl=now;lvl(this.armed?Math.min(1,rms*14):0)}
+    this.pre.push(f);if(this.pre.length>13)this.pre.shift();
+    const A=this.armed;
+    if(!A){this.nf=this.nf*.95+Math.min(rms,.05)*.05;return}
+    if(A.skip>0){A.skip--;return}
+    const on=Math.max(this.nf*3.2,.012),off=Math.max(this.nf*1.8,.007);
+    if(!A.speech){
+      if(rms>on){if(++A.hot>=3){A.speech=true;A.buf=this.pre.slice();A.voiced=A.hot;A.quiet=0;vstat("듣고 있어요…",true)}}
+      else{A.hot=0;this.nf=this.nf*.97+Math.min(rms,.05)*.03}
+      return}
+    A.buf.push(f);if(rms>off){A.voiced++;A.quiet=0}else A.quiet++;
+    if(A.quiet*.03>=A.hang||A.buf.length*.03>=A.max){const seg=A.buf,v=A.voiced*.03;this.armed=null;A.done(seg,v)}
+  },
+  listen(me,o={}){return new Promise(async resolve=>{
+    let fin=false,to=null;
+    const finish=r=>{if(fin)return;fin=true;clearTimeout(to);this.armed=null;if(me)me.cancel=null;this.releaseStream();resolve(r)};
+    if(me)me.cancel=()=>finish({text:"",reason:"stopped"});
+    try{await this.openStream()}catch(e){finish({text:"",reason:"error",msg:micErr(e)});return}
+    if(fin)return;
+    to=setTimeout(()=>{if(!(this.armed&&this.armed.speech))finish({text:"",reason:"silence"})},o.timeout||9000);
+    this.armed={speech:false,hot:0,quiet:0,voiced:0,buf:null,skip:5,hang:o.hang||.85,max:o.max||15,done:async(seg,sec)=>{
+      clearTimeout(to);this.releaseStream();
+      if(sec<.3){finish({text:"",reason:"nomatch"});return}
+      vstat("알아듣는 중…");
+      try{const t=cleanASR(await ASR.transcribe(to16k(seg,this.ctx.sampleRate)),sec);finish({text:t,reason:t?"ok":"nomatch"})}
+      catch(e){finish({text:"",reason:"error",msg:"음성 인식 중 문제가 생겼어요. 다시 눌러 주세요"})}
+    }};
+  })}
+};
+function lvl(v){const e=document.getElementById("lvl");if(e)e.style.width=Math.round(v*100)+"%"}
+let VS=null,VSTXT="";
+const vsOK=me=>!!me&&me===VS&&!me.stop&&!!L&&L.id===me.id&&L.step===me.step;
+const vsLive=()=>!!VS&&!VS.stop&&!!L&&VS.id===L.id&&VS.step===L.step;
+function vstat(t,live){VSTXT=t;const e=$("#vsText");if(e)e.textContent=t;const b=$("#vsStatus");if(b)b.classList.toggle("live",!!live||vsLive())}
+function vsButton(){const m=$("#mic");if(!m||ENV!=="standalone")return;const on=vsLive();m.classList.toggle("on",on);m.querySelector("span").textContent=on?"멈추기":"말하기 시작"}
+function endVS(msg){const me=VS;if(!me)return;me.stop=true;VS=null;if(me.cancel)me.cancel();MIC.close();vsButton();if(msg!=null)vstat(msg||"멈췄어요. 다시 누르면 이어서 해요")}
+function vsKind(){
+  if(!L)return"";
+  if(L.kind==="review")return"review";
+  if(L.kind==="mission")return L.step===0?"speech":(AI==="on"&&!L.self?"talk":"self");
+  return["","shadow","role",AI==="on"&&!L.self?"talk":"self"][L.step]||"";
+}
+function toggleVS(){
+  if(vsLive()){endVS("멈췄어요. 다시 누르면 이어서 해요");return}
+  const kind=vsKind();if(!kind){toast("이 단계에서는 말하기 버튼을 쓰지 않아요");return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("이 브라우저에서는 마이크를 쓸 수 없어요. 키보드의 마이크 키로 말해 주세요");return}
+  hush();
+  const me=VS={id:L.id,step:L.step,stop:false,cancel:null};
+  vsButton();vstat("마이크를 켜는 중…",true);
+  MIC.ensureCtx();
+  const open=MIC.openStream();
+  (async()=>{
+    try{await open}catch(e){if(vsOK(me))endVS(micErr(e));return}
+    MIC.releaseStream();
+    if(!vsOK(me))return;
+    if(!ASR.ready){
+      ASR.onprog=(a,b)=>{if(vsOK(me)&&b)vstat(`음성 인식 모델 받는 중 ${Math.round(a/1048576)} / ${Math.round(b/1048576)}MB (처음 한 번만)`,true)};
+      vstat("음성 인식 모델을 준비하고 있어요…",true);
+      try{await ASR.load()}catch(e){if(vsOK(me))endVS("음성 인식 모델을 받지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요");return}
+    }
+    if(!vsOK(me))return;
+    const run={shadow:vsShadow,role:vsRole,review:vsReview,talk:vsTalk,speech:vsSpeech,self:vsSpeech}[kind];
+    try{await run(me)}catch(e){console.error(e);if(vsOK(me))endVS("문제가 생겨 멈췄어요. 다시 눌러 주세요")}
+  })();
+}
+async function sayVS(me,text){if(!vsOK(me))return;vstat("원어민 음성을 들어요",true);await say(text);await pause(350)}
+async function turn(me,o){
+  let quiet=0;
+  while(vsOK(me)){
+    vstat("말할 차례예요. 지금 말하세요",true);
+    const r=await MIC.listen(me,o);
+    if(!vsOK(me))return null;
+    if(r.reason==="error"){endVS(r.msg);return null}
+    if(r.text)return r.text;
+    if(++quiet>=2){endVS("말소리가 들리지 않아 멈췄어요. 다시 누르면 이어서 해요");return null}
+    vstat(r.reason==="nomatch"?"잘 못 알아들었어요. 한 번 더 말해 주세요":"아직 소리가 안 들려요. 말해 보세요",true);await pause(600);
+  }
+  return null;
+}
+async function vsShadow(me){
+  const d=CONTENT[L.id];
+  while(vsOK(me)){
+    const en=d.s[L.sh][0];let tries=0;
+    await sayVS(me,en);
+    while(vsOK(me)){
+      const t=await turn(me);if(!t)return;
+      const g=act.check(t);tries++;
+      if(g&&g.sc>=70||tries>=2)break;
+      vstat("한 번 더 들어 볼게요",true);await pause(900);await sayVS(me,en);
+    }
+    if(!vsOK(me))return;
+    if(L.sh>=d.s.length-1){endVS(stepDone(1)?"5문장을 모두 말했어요! 다음은 역할극이에요.":"마지막 문장까지 왔어요.");return}
+    vstat("다음 문장으로 넘어가요",true);await pause(1500);if(!vsOK(me))return;
+    L.sh++;paneShadow();
+  }
+}
+async function vsRole(me){
+  const ls=CONTENT[L.id].r.l;
+  if(!L.rs){L.rs=true;vstat("상대가 말해요",true);await advance();await pause(350)}
+  while(vsOK(me)&&L.rt<ls.length){
+    let tries=0;
+    while(vsOK(me)){
+      const t=await turn(me);if(!t)return;
+      const g=act.check(t);tries++;
+      if(g&&g.sc>=55||tries>=2)break;
+      vstat("정답을 보고 한 번 더 말해 보세요",true);await pause(800);
+    }
+    if(!vsOK(me))return;
+    await pause(1200);if(!vsOK(me))return;
+    L.rt++;L.show=false;vstat("상대가 말해요",true);await advance();await pause(350);
+  }
+  if(vsOK(me))endVS("역할극을 끝까지 했어요!");
+}
+async function vsReview(me){
+  while(vsOK(me)){
+    const x=refItem(L.items[L.ri]);let tries=0;
+    while(vsOK(me)){
+      const t=await turn(me);if(!t)return;
+      const g=act.check(t);tries++;
+      await sayVS(me,x.en);
+      if(g&&g.sc>=55||tries>=2)break;
+      vstat("정답을 듣고 한 번 더 말해 보세요",true);
+    }
+    if(!vsOK(me))return;
+    if(L.ri>=L.items.length-1){endVS("복습 문장을 모두 말했어요!");return}
+    await pause(1000);if(!vsOK(me))return;
+    L.ri++;L.show=false;paneReview();
+  }
+}
+async function vsTalk(me){
+  if(!L.cs){const a=talkSrc();L.cs=true;L.chat=[{role:"assistant",content:a.o}];paneTalk();await sayVS(me,a.o)}
+  while(vsOK(me)&&!L.fb){
+    const t=await turn(me,{hang:1.1,timeout:12000});if(!t)return;
+    vstat("AI가 답하는 중…",true);
+    await send(t);await pause(350);
+  }
+}
+async function vsSpeech(me){
+  let quiet=0;
+  while(vsOK(me)){
+    vstat("듣고 있어요. 계속 말하세요",true);
+    const r=await MIC.listen(me,{hang:1.2,timeout:9000,max:20});
+    if(!vsOK(me))return;
+    if(r.reason==="error"){endVS(r.msg);return}
+    if(r.text){quiet=0;const ta=$("#say");act.check(((ta&&ta.value.trim())+" "+r.text).trim())}
+    else if(++quiet>=2){endVS("말이 멈춰서 끝냈어요. 이어서 하려면 다시 누르세요");return}
+  }
+}
+
 /* ---------- backup ---------- */
 function backupCode(){const o={v:1,days:{},dates:S.dates};for(const[k,v]of Object.entries(S.days))if(v.e||v.r||v.a||v.m||v.done||Object.keys(v.s||{}).length)o.days[k]=v;
   return "SPEAK1:"+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
@@ -801,28 +1012,8 @@ function makeSample(){
   call.json=async(p,o)=>parseJSON((await call(p,o)).text);
   return call;
 }
-function makeDict(){
-  const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;
-  let rec=null,stopReq=null,P=()=>{},F=()=>{},St=()=>{};
-  return{
-    onPartial(f){P=f},onFinal(f){F=f},onState(f){St=f},
-    start(){return new Promise((res,rej)=>{
-      let started=false,to=null,cap=null,got=false,err="";
-      try{
-        rec=new R();rec.lang="en-US";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-        to=setTimeout(()=>{if(!started){try{rec.abort()}catch(e){}rej({code:"unavailable"})}},10000);
-        rec.onstart=()=>{started=true;clearTimeout(to);cap=setTimeout(()=>{try{rec.stop()}catch(e){}},15000);St({state:"listening"});res()};
-        rec.onresult=e=>{got=true;let fin="",part="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else part+=t}if(fin.trim())F({text:fin.trim()});else if(part.trim())P({text:part.trim()})};
-        rec.onerror=e=>{err=e.error||"error";if(!started){clearTimeout(to);rej({code:err==="not-allowed"||err==="service-not-allowed"?"not_granted":"unavailable"})}};
-        rec.onend=()=>{clearTimeout(to);clearTimeout(cap);if(started)St({state:"idle",reason:got?"stopped":err==="network"?"network":err==="not-allowed"||err==="service-not-allowed"?"denied":stopReq&&!err?"stopped":"nomatch"});if(stopReq){stopReq();stopReq=null}};
-        rec.start();
-      }catch(e){clearTimeout(to);rej({code:"unavailable"})}
-    })},
-    stop(){return new Promise(r=>{if(!rec){r();return}stopReq=r;try{rec.stop()}catch(e){r()}})}
-  };
-}
 function diag(){const e=$("#diag");if(!e)return;let n=0;try{n=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).length}catch(x){}
-  e.textContent=`점검: ${STANDALONE?"홈 화면 앱으로 실행 중":"브라우저 탭에서 실행 중"} · 영어 음성 ${n}개 · 앱 안 말하기 버튼 ${dict?"사용 가능":"없음(키보드 마이크 키 사용)"}`}
+  e.textContent=`점검: ${STANDALONE?"홈 화면 웹 앱으로 실행 중":"Safari에서 실행 중"} · 영어 음성 ${n}개 · 음성 인식 모델 ${ASR.ready?(ASR.dev==="webgpu"?"준비됨(GPU)":"준비됨(CPU)"):ASR.loading?"받는 중":ASR.cached?"받아 둠":"아직 안 받음"}`}
 function keyNote(){const n=$("#keyNote");if(n)n.textContent=apiKey()?"API 키가 저장돼 있어요. AI 대화를 쓸 수 있어요.":"API 키가 없어서 AI 대화 대신 혼자 말하기로 연습해요."}
 
 let tt=null;
@@ -832,6 +1023,8 @@ function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("show");cl
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||b.disabled)return;
   const ds=b.dataset;
+  if(b.id==="mic"&&ENV==="standalone"){toggleVS();return}
+  if(VS&&b.id!=="mic"&&b.id!=="chk"&&ds.act!=="reveal"&&ds.act!=="blind"&&ds.act!=="asrload")endVS("멈췄어요. 다시 누르면 이어서 해요");
   if(ds.say!=null){say(ds.say,ds.slow==="1");return}
   if(ds.open!=null){openItem(ds.open);return}
   if(ds.week!=null){S.sel=+ds.week;saveLocal();renderHome();if(innerWidth<861)$("#week").scrollIntoView({block:"start",behavior:"smooth"});return}
@@ -865,6 +1058,8 @@ document.addEventListener("click",e=>{
     case"bkfile":saveBackupFile();break;
     case"bkload":importBackup($("#bkIn").value);break;
     case"keysave":{const v=$("#apiKey").value.trim();if(!/^sk-ant-/.test(v)){toast("sk-ant-로 시작하는 Anthropic API 키를 넣어 주세요");break}try{localStorage.setItem(KK,v)}catch(e){}$("#apiKey").value="";AI="on";keyNote();toast("API 키를 저장했어요");break}
+    case"asrload":{if(ASR.ready){toast("음성 인식 모델이 이미 준비돼 있어요");break}const n=$("#asrNote");ASR.onprog=(a,c)=>{if(n&&c)n.textContent=`받는 중 ${Math.round(a/1048576)} / ${Math.round(c/1048576)}MB`};if(n)n.textContent="준비하는 중…";diag();
+      ASR.load().then(()=>{if(n)n.textContent=`준비됐어요 (${ASR.dev==="webgpu"?"GPU 가속":"CPU"}). 이제 인터넷 없이도 음성 인식이 돼요.`}).catch(()=>{if(n)n.textContent="받지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."});break}
     case"keyclear":try{localStorage.removeItem(KK)}catch(e){}$("#apiKey").value="";AI="off";keyNote();toast("API 키를 지웠어요");break;
   }
 });
@@ -879,8 +1074,9 @@ renderHome();
 {const c0=curId();if(c0&&ready(c0))loadQ(info(c0).q).catch(()=>{})}
 if(ENV==="standalone"){
   setSync("local");sample=makeSample();AI=apiKey()?"on":"off";keyNote();
-  {const d=STANDALONE?null:makeDict();if(d)onDict(d)}
   diag();try{speechSynthesis.addEventListener("voiceschanged",diag)}catch(e){}
+  try{caches.open("transformers-cache").then(c=>c.keys()).then(ks=>{ASR.cached=ks.some(r=>/whisper-base\.en/.test(r.url));diag()}).catch(()=>{})}catch(e){}
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){endVS("화면을 벗어나서 멈췄어요. 다시 누르면 이어서 해요");MIC.close()}});
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }else{

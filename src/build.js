@@ -42,12 +42,14 @@ const crypto=require('crypto');
 if(fs.existsSync(tpl)){
   const base=fs.readFileSync(tpl,'utf8').replace('/*PLAN*/',()=>plan).replace('/*CORE*/',()=>core);
   // 1) Claude artifact build -> ./index.html + ./data/
-  const art=base.replace('/*ENV*/','artifact').replace('/*HEAD*/','');
+  const art=base.replace('/*ENV*/','artifact').replace('/*HEAD*/','').replace('/*VER*/','claude');
   fs.writeFileSync(path.join(root,'index.html'),art);console.log('artifact index.html',(art.length/1024).toFixed(1)+'KB');
   // 2) standalone web app -> ./docs/ (GitHub Pages)
   const site=path.join(root,'docs');fs.mkdirSync(path.join(site,'data'),{recursive:true});fs.mkdirSync(path.join(site,'icons'),{recursive:true});
   const head=['<link rel="manifest" href="manifest.webmanifest">','<link rel="apple-touch-icon" href="icons/icon-180.png">','<link rel="icon" type="image/png" href="icons/icon-192.png">','<meta name="theme-color" content="#e0412b">','<meta name="apple-mobile-web-app-capable" content="yes">','<meta name="mobile-web-app-capable" content="yes">','<meta name="apple-mobile-web-app-title" content="매일 말하기">'].join('\n');
-  const sa=base.replace('/*ENV*/','standalone').replace('/*HEAD*/',()=>head);
+  const sa0=base.replace('/*ENV*/','standalone').replace('/*HEAD*/',()=>head);
+  const vh=crypto.createHash('sha1');vh.update(sa0);vh.update(fs.readFileSync(path.join(dir,'asr-worker.js')));const shortVer=vh.digest('hex').slice(0,6);
+  const sa=sa0.replace('/*VER*/',shortVer);
   fs.writeFileSync(path.join(site,'index.html'),sa);
   const dataFiles=fs.readdirSync(path.join(root,'data')).filter(f=>/^q\d\.json$/.test(f)).sort();
   dataFiles.forEach(f=>fs.copyFileSync(path.join(root,'data',f),path.join(site,'data',f)));
@@ -65,7 +67,7 @@ self.addEventListener("fetch",e=>{
   const r=e.request;if(r.method!=="GET")return;
   const u=new URL(r.url);
   if(u.origin===location.origin){
-    e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(r,c))}return res})
+    e.respondWith(fetch(r.mode==="navigate"?new Request(r.url,{cache:"no-cache",credentials:"same-origin"}):new Request(r,{cache:"no-cache"})).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(r,c))}return res})
       .catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||(r.mode==="navigate"?caches.match("index.html"):null)).then(m=>m||Response.error())));
   }else if(/^(fonts\\.googleapis\\.com|fonts\\.gstatic\\.com|cdn\\.jsdelivr\\.net)$/.test(u.host)){
     e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok||res.type==="opaque"){const c=res.clone();caches.open(CDN).then(x=>x.put(r,c))}return res})));
@@ -73,6 +75,6 @@ self.addEventListener("fetch",e=>{
 });
 `);
   fs.writeFileSync(path.join(site,'.nojekyll'),'');
-  console.log('docs/ site version',ver,'data',dataFiles.join(','));
+  console.log('docs/ site version',ver,'app',shortVer,'data',dataFiles.join(','));
 }
 console.log(errs.length?errs:'no data errors');

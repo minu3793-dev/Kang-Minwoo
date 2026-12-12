@@ -139,6 +139,7 @@ label.sw{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer
     <div class="setrow"><div style="flex:1 1 240px"><b>진도 백업</b><p class="muted" style="margin:2px 0 0">다른 기기나 다른 버전(Claude 안 버전과 웹앱 버전)으로 진도를 옮길 때 써요.</p></div><span class="row" style="margin:0"><button class="btn sm" data-act="bkcopy">백업 코드 복사</button><button class="btn sm" data-act="bkfile" data-env="standalone">파일로 저장</button></span></div>
     <div class="setrow" style="display:block"><textarea id="bkIn" class="inp" rows="3" aria-label="백업 코드" placeholder="백업 코드를 붙여 넣고 가져오기를 누르세요. 지금 기록과 합쳐지고, 같은 레슨은 더 높은 점수가 남아요."></textarea><div class="row"><button class="btn sm" data-act="bkload">가져오기</button><label class="btn sm" data-env="standalone">백업 파일 선택<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></label></div></div>
     <div class="setrow" data-env="standalone"><div style="flex:1 1 240px"><b>음성 인식 모델</b><p class="muted" style="margin:2px 0 0" id="asrNote">말하기 시작을 처음 누를 때 받아요(약 100MB, 한 번만). 와이파이에서 미리 받아 둘 수 있어요.</p></div><button class="btn sm" data-act="asrload">미리 받기</button></div>
+    <div class="setrow" data-env="standalone"><div style="flex:1 1 240px"><span>인식 계산 방식</span><p class="muted" style="margin:2px 0 0">인식이 이상하면 CPU로 바꿔 비교해 보세요. CPU는 조금 느리지만 계산이 더 정확할 수 있어요(처음 한 번 약 25MB 추가).</p></div><div class="seg" id="segAsr"><button data-asr="gpu">GPU 우선</button><button data-asr="cpu">CPU만</button></div></div>
     <div class="setrow" data-env="standalone"><span class="muted" id="diag"></span></div>
     <div class="setrow"><span class="muted" id="syncNote">저장소 연결 중…</span></div>
   </details>
@@ -242,9 +243,9 @@ const IC={
 };
 
 /* ---------- state & storage ---------- */
-const S={days:{},dates:[],rate:1,eng:"claude",open:false,auto:true,sel:0};
+const S={days:{},dates:[],rate:1,eng:"claude",open:false,auto:true,sel:0,asr:"gpu"};
 const LK="speak21.v1";
-try{const o=JSON.parse(localStorage.getItem(LK)||"null");if(o){S.days=o.days||{};S.dates=o.dates||[];S.rate=o.rate||1;S.eng=o.eng||"claude";S.open=!!o.open;S.auto=o.auto!==false;S.sel=o.sel||0}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(LK)||"null");if(o){S.days=o.days||{};S.dates=o.dates||[];S.rate=o.rate||1;S.eng=o.eng||"claude";S.open=!!o.open;S.auto=o.auto!==false;S.sel=o.sel||0;S.asr=o.asr==="cpu"?"cpu":"gpu"}}catch(e){}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}
 function mergeDay(k,v){const a=S.days[k]||{};const s={...(a.s||{})};for(const[j,x]of Object.entries(v.s||{}))s[j]=Math.max(s[j]??0,+x||0);
   S.days[k]={k,s,e:a.e||v.e||0,r:a.r||v.r||0,a:a.a||v.a||0,m:Math.max(a.m||0,v.m||0),items:(a.items&&a.items.length?a.items:v.items)||null,done:[a.done,v.done].filter(Boolean).sort().pop()||""}}
@@ -409,6 +410,7 @@ function renderToday(cur,studied){
 function renderSettings(){
   document.querySelectorAll("#segRate button").forEach(b=>b.classList.toggle("on",+b.dataset.rate===S.rate));
   document.querySelectorAll("#segEng button").forEach(b=>b.classList.toggle("on",b.dataset.eng===S.eng));
+  document.querySelectorAll("#segAsr button").forEach(b=>b.classList.toggle("on",b.dataset.asr===S.asr));
   $("#optAuto").checked=S.auto;$("#optOpen").checked=S.open;setSync(sync);
 }
 
@@ -680,8 +682,9 @@ const ASR={w:null,ready:false,loading:null,dev:"",cached:false,seq:0,cb:{},files
       else if(m.type==="error"){if(this._rej)this._rej(new Error(m.message))}
       else if(m.type==="result"){const f=this.cb[m.id];delete this.cb[m.id];if(f)f(m)}};
     this.w.onerror=()=>{if(this._rej)this._rej(new Error("worker"))}},
+  reset(){if(this.w){try{this.w.terminate()}catch(e){}}this.w=null;this.ready=false;this.loading=null;this.dev="";this.files={}},
   load(){if(this.ready)return Promise.resolve();
-    if(!this.loading){this.init();this.loading=new Promise((res,rej)=>{this._res=res;this._rej=e=>{this.loading=null;rej(e)}});this.w.postMessage({type:"load"})}
+    if(!this.loading){this.init();this.loading=new Promise((res,rej)=>{this._res=res;this._rej=e=>{this.loading=null;rej(e)}});this.w.postMessage({type:"load",cpu:S.asr==="cpu"})}
     return this.loading},
   transcribe(audio){return new Promise((res,rej)=>{const id=++this.seq;this.cb[id]=m=>m.error?rej(new Error(m.error)):res(m.text||"");this.w.postMessage({type:"run",id,audio},[audio.buffer])})}
 };
@@ -698,7 +701,7 @@ function cleanASR(t,sec){
   return /[a-z0-9]/i.test(t)?t:"";
 }
 function micErr(e){const n=e&&e.name;return n==="NotAllowedError"?"마이크 사용이 허용되지 않았어요. 아이패드 설정 › 앱 › Safari › 마이크에서 허용해 주세요":n==="NoAudio"?"마이크 소리를 받지 못했어요. 홈 화면 웹 앱이라면 Safari에서 열어 주세요(설치 안내 참고)":"마이크를 열지 못했어요"}
-const MIC={ctx:null,proc:null,src:null,stream:null,armed:null,frames:0,nf:.004,pre:[],fb:null,fi:0,verified:false,lastLvl:0,
+const MIC={ctx:null,proc:null,src:null,stream:null,armed:null,frames:0,env:0,pre:[],fb:null,fi:0,verified:false,lastLvl:0,lastClip:null,lastSec:0,
   ensureCtx(){
     if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;this.ctx=new AC();
       this.fb=new Float32Array(Math.round(this.ctx.sampleRate*.03));
@@ -710,7 +713,7 @@ const MIC={ctx:null,proc:null,src:null,stream:null,armed:null,frames:0,nf:.004,p
   async openStream(){
     this.ensureCtx();
     if(!this.stream){
-      this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+      this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
       this.src=this.ctx.createMediaStreamSource(this.stream);this.src.connect(this.proc);this.pre=[];this.fi=0;
     }
     if(this.ctx.state!=="running")await this.ctx.resume();
@@ -721,18 +724,18 @@ const MIC={ctx:null,proc:null,src:null,stream:null,armed:null,frames:0,nf:.004,p
   feed(x){const F=this.fb.length;for(let i=0;i<x.length;i++){this.fb[this.fi++]=x[i];if(this.fi>=F){this.frame(this.fb.slice());this.fi=0}}},
   frame(f){
     let s=0;for(let i=0;i<f.length;i++)s+=f[i]*f[i];const rms=Math.sqrt(s/f.length);
-    const now=performance.now();if(now-this.lastLvl>70){this.lastLvl=now;lvl(this.armed?Math.min(1,rms*14):0)}
+    this.env=Math.max(rms,(this.env||0)*.82);const e=this.env;
+    const now=performance.now();if(now-this.lastLvl>70){this.lastLvl=now;lvl(this.armed?Math.min(1,e*12):0)}
     this.pre.push(f);if(this.pre.length>13)this.pre.shift();
-    const A=this.armed;
-    if(!A){this.nf=this.nf*.95+Math.min(rms,.05)*.05;return}
-    if(A.skip>0){A.skip--;return}
-    const on=Math.max(this.nf*3.2,.012),off=Math.max(this.nf*1.8,.007);
+    const A=this.armed;if(!A)return;
+    if(A.cal<8){A.cal++;A.calSum+=rms;if(A.cal===8)A.nf=Math.min(.01,Math.max(.0012,A.calSum/8));return}
+    const on=Math.max(A.nf*3,.006),off=Math.max(A.nf*1.7,.0035);
     if(!A.speech){
-      if(rms>on){if(++A.hot>=3){A.speech=true;A.buf=this.pre.slice();A.voiced=A.hot;A.quiet=0;vstat("듣고 있어요…",true)}}
-      else{A.hot=0;this.nf=this.nf*.97+Math.min(rms,.05)*.03}
+      if(e>on){if(++A.hot>=2){A.speech=true;A.buf=this.pre.slice();A.t=0;A.last=0;A.voiced=0;vstat("듣고 있어요…",true)}}
+      else{A.hot=0;A.nf=A.nf*.98+Math.min(rms,.01)*.02}
       return}
-    A.buf.push(f);if(rms>off){A.voiced++;A.quiet=0}else A.quiet++;
-    if(A.quiet*.03>=A.hang||A.buf.length*.03>=A.max){const seg=A.buf,v=A.voiced*.03;this.armed=null;A.done(seg,v)}
+    A.buf.push(f);A.t+=.03;if(e>off){A.voiced+=.03;A.last=A.t}
+    if((A.t-A.last>=A.hang&&A.t>=A.minDur)||A.t>=A.max){const seg=A.buf,v=A.voiced;this.armed=null;A.done(seg,v)}
   },
   listen(me,o={}){return new Promise(async resolve=>{
     let fin=false,to=null;
@@ -741,11 +744,12 @@ const MIC={ctx:null,proc:null,src:null,stream:null,armed:null,frames:0,nf:.004,p
     try{await this.openStream()}catch(e){finish({text:"",reason:"error",msg:micErr(e)});return}
     if(fin)return;
     to=setTimeout(()=>{if(!(this.armed&&this.armed.speech))finish({text:"",reason:"silence"})},o.timeout||9000);
-    this.armed={speech:false,hot:0,quiet:0,voiced:0,buf:null,skip:5,hang:o.hang||.85,max:o.max||15,done:async(seg,sec)=>{
+    this.armed={speech:false,hot:0,cal:0,calSum:0,nf:.004,voiced:0,buf:null,hang:o.hang||1.0,minDur:o.minDur||.6,max:o.max||18,done:async(seg,sec)=>{
       clearTimeout(to);this.releaseStream();
       if(sec<.3){finish({text:"",reason:"nomatch"});return}
       vstat("알아듣는 중…");
-      try{const t=cleanASR(await ASR.transcribe(to16k(seg,this.ctx.sampleRate)),sec);finish({text:t,reason:t?"ok":"nomatch"})}
+      const clip=to16k(seg,this.ctx.sampleRate);this.lastClip=clip.slice();this.lastSec=clip.length/16000;
+      try{const t=cleanASR(await ASR.transcribe(clip),sec);finish({text:t,reason:t?"ok":"nomatch"})}
       catch(e){finish({text:"",reason:"error",msg:"음성 인식 중 문제가 생겼어요. 다시 눌러 주세요"})}
     }};
   })}
@@ -786,6 +790,9 @@ function toggleVS(){
     try{await run(me)}catch(e){console.error(e);if(vsOK(me))endVS("문제가 생겨 멈췄어요. 다시 눌러 주세요")}
   })();
 }
+const expDur=t=>Math.min(6,Math.max(.8,String(t).split(/\s+/).filter(Boolean).length*.38));
+function clipRow(){const r=$("#res");if(!r||!MIC.lastClip)return;r.insertAdjacentHTML("beforeend",`<div class="row"><button class="btn sm" data-act="myclip">${IC.play}<span>내 목소리 듣기</span></button><span class="muted">녹음 ${MIC.lastSec.toFixed(1)}초</span></div>`)}
+function playClip(){const c=MIC.lastClip;if(!c)return;MIC.ensureCtx();try{const b=MIC.ctx.createBuffer(1,c.length,16000);b.getChannelData(0).set(c);const src=MIC.ctx.createBufferSource();src.buffer=b;src.connect(MIC.ctx.destination);src.start()}catch(e){toast("녹음을 재생하지 못했어요")}}
 async function sayVS(me,text){if(!vsOK(me))return;vstat("원어민 음성을 들어요",true);await say(text);await pause(350)}
 async function turn(me,o){
   let quiet=0;
@@ -806,8 +813,8 @@ async function vsShadow(me){
     const en=d.s[L.sh][0];let tries=0;
     await sayVS(me,en);
     while(vsOK(me)){
-      const t=await turn(me);if(!t)return;
-      const g=act.check(t);tries++;
+      const t=await turn(me,{minDur:expDur(en)});if(!t)return;
+      const g=act.check(t);clipRow();tries++;
       if(g&&g.sc>=70||tries>=2)break;
       vstat("한 번 더 들어 볼게요",true);await pause(900);await sayVS(me,en);
     }
@@ -823,8 +830,8 @@ async function vsRole(me){
   while(vsOK(me)&&L.rt<ls.length){
     let tries=0;
     while(vsOK(me)){
-      const t=await turn(me);if(!t)return;
-      const g=act.check(t);tries++;
+      const t=await turn(me,{minDur:expDur(ls[L.rt][1])});if(!t)return;
+      const g=act.check(t);clipRow();tries++;
       if(g&&g.sc>=55||tries>=2)break;
       vstat("정답을 보고 한 번 더 말해 보세요",true);await pause(800);
     }
@@ -838,8 +845,8 @@ async function vsReview(me){
   while(vsOK(me)){
     const x=refItem(L.items[L.ri]);let tries=0;
     while(vsOK(me)){
-      const t=await turn(me);if(!t)return;
-      const g=act.check(t);tries++;
+      const t=await turn(me,{minDur:expDur(x.en)});if(!t)return;
+      const g=act.check(t);clipRow();tries++;
       await sayVS(me,x.en);
       if(g&&g.sc>=55||tries>=2)break;
       vstat("정답을 듣고 한 번 더 말해 보세요",true);
@@ -853,7 +860,7 @@ async function vsReview(me){
 async function vsTalk(me){
   if(!L.cs){const a=talkSrc();L.cs=true;L.chat=[{role:"assistant",content:a.o}];paneTalk();await sayVS(me,a.o)}
   while(vsOK(me)&&!L.fb){
-    const t=await turn(me,{hang:1.1,timeout:12000});if(!t)return;
+    const t=await turn(me,{hang:1.3,minDur:1,timeout:12000});if(!t)return;
     vstat("AI가 답하는 중…",true);
     await send(t);await pause(350);
   }
@@ -862,7 +869,7 @@ async function vsSpeech(me){
   let quiet=0;
   while(vsOK(me)){
     vstat("듣고 있어요. 계속 말하세요",true);
-    const r=await MIC.listen(me,{hang:1.2,timeout:9000,max:20});
+    const r=await MIC.listen(me,{hang:1.4,minDur:1,timeout:9000,max:20});
     if(!vsOK(me))return;
     if(r.reason==="error"){endVS(r.msg);return}
     if(r.text){quiet=0;const ta=$("#say");act.check(((ta&&ta.value.trim())+" "+r.text).trim())}
@@ -923,6 +930,7 @@ document.addEventListener("click",e=>{
   if(ds.rpip!=null){L.ri=+ds.rpip;L.show=false;paneReview();return}
   if(ds.rate){S.rate=+ds.rate;saveLocal();renderSettings();return}
   if(ds.eng){S.eng=ds.eng;saveLocal();renderSettings();return}
+  if(ds.asr){if(S.asr!==ds.asr){S.asr=ds.asr;saveLocal();ASR.reset();ASR.cached=false;diag();toast(ds.asr==="cpu"?"CPU 방식으로 바꿨어요. 다음 말하기 때 준비해요":"GPU 우선 방식으로 바꿨어요")}renderSettings();return}
   switch(ds.act){
     case"back":goHome();break;
     case"prev":goStep(L.step-1);break;
@@ -950,6 +958,7 @@ document.addEventListener("click",e=>{
     case"keysave":{const v=$("#apiKey").value.trim();if(!/^sk-ant-/.test(v)){toast("sk-ant-로 시작하는 Anthropic API 키를 넣어 주세요");break}try{localStorage.setItem(KK,v)}catch(e){}$("#apiKey").value="";AI="on";keyNote();toast("API 키를 저장했어요");break}
     case"asrload":{if(ASR.ready){toast("음성 인식 모델이 이미 준비돼 있어요");break}const n=$("#asrNote");ASR.onprog=(a,c)=>{if(n&&c)n.textContent=`받는 중 ${Math.round(a/1048576)} / ${Math.round(c/1048576)}MB`};if(n)n.textContent="준비하는 중…";diag();
       ASR.load().then(()=>{if(n)n.textContent=`준비됐어요 (${ASR.dev==="webgpu"?"GPU 가속":"CPU"}). 이제 인터넷 없이도 음성 인식이 돼요.`}).catch(()=>{if(n)n.textContent="받지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."});break}
+    case"myclip":playClip();break;
     case"keyclear":try{localStorage.removeItem(KK)}catch(e){}$("#apiKey").value="";AI="off";keyNote();toast("API 키를 지웠어요");break;
   }
 });

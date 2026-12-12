@@ -6,10 +6,10 @@ try { env.backends.onnx.wasm.numThreads = 1; } catch (e) {}
 const MODEL = "onnx-community/whisper-base.en";
 let asr = null, loading = null, device = "";
 const prog = p => { if (p && p.status === "progress") postMessage({ type: "progress", file: p.file, loaded: p.loaded, total: p.total }); };
-async function load() {
+async function load(cpu) {
   if (asr) return asr;
   if (!loading) loading = (async () => {
-    if (self.navigator && navigator.gpu) {
+    if (!cpu && self.navigator && navigator.gpu) {
       try {
         const ad = await navigator.gpu.requestAdapter();
         if (ad && ad.features && ad.features.has("shader-f16")) {
@@ -37,7 +37,7 @@ async function load() {
 self.onmessage = async e => {
   const m = e.data;
   if (m.type === "load") {
-    try { await load(); postMessage({ type: "ready", device }); }
+    try { await load(!!m.cpu); postMessage({ type: "ready", device }); }
     catch (err) { postMessage({ type: "error", message: String((err && err.message) || err) }); }
   } else if (m.type === "run") {
     try { const a = await load(); const out = await a(m.audio); postMessage({ type: "result", id: m.id, text: (out && out.text) || "" }); }
